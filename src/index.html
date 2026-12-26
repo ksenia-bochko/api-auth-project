@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ru">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>API Auth Project</title>
+	</head>
+	<body>
+		<div class="auth-card">
+			<h1>Вход в аккаунт</h1>
+
+			<div id="tabs">
+				<button type="button" id="login-tab">Войти</button>
+				<button type="button" id="register-tab">Зарегистрироваться</button>
+			</div>
+
+			<form id="login-form" novalidate>
+				<div class="form-fields">
+					<input
+						type="email"
+						name="email"
+						placeholder="Введите почту"
+						id="email"
+						required
+						autocomplete="email"
+					/>
+
+					<input
+						type="password"
+						name="password"
+						placeholder="Введите пароль"
+						id="password"
+						required
+						autocomplete="current-password"
+					/>
+				</div>
+
+				<button type="submit">Войти</button>
+			</form>
+
+			<p id="message" aria-live="polite"></p>
+
+			<div id="profile" hidden>
+				<h2>Личный кабинет</h2>
+				<p id="user-info"></p>
+				<button type="button" id="logout">Выйти</button>
+			</div>
+		</div>
+	</body>
+</html>

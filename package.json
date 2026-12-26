@@ -1,0 +1,17 @@
+{
+	"devDependencies": {
+		"css-loader": "^7.1.4",
+		"html-webpack-plugin": "^5.6.7",
+		"mini-css-extract-plugin": "^2.10.2",
+		"webpack": "^5.107.2",
+		"webpack-cli": "^7.0.3",
+		"webpack-dev-server": "^5.2.5"
+	},
+	"name": "api-auth",
+	"version": "1.0.0",
+	"scripts": {
+		"build": "webpack --mode production",
+		"dev": "webpack serve --mode development",
+		"start": "npm run dev"
+	}
+}
