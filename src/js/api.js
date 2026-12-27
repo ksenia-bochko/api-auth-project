@@ -1,3 +1,5 @@
+// Обрабатывает ответ API и преобразует ошибки сервера
+
 export async function handleResponse(response) {
 	if (!response.ok) {
 		let errorData;
@@ -21,8 +23,10 @@ export async function handleResponse(response) {
 		return null;
 	}
 
-	return await response.json();
+	return response.json();
 }
+
+// Запросы для входа, регистрации, профиля и выхода
 
 export async function loginUser(email, password) {
 	const response = await fetch("https://cube-platform.ru/api/v1/auth/login", {
@@ -46,9 +50,7 @@ export async function getCurrentUser(token) {
 		},
 	});
 
-	const data = await handleResponse(response);
-
-	return data;
+	return handleResponse(response);
 }
 
 export async function registerUser(userData) {
@@ -63,9 +65,7 @@ export async function registerUser(userData) {
 		},
 	);
 
-	const data = await handleResponse(response);
-
-	return data;
+	return handleResponse(response);
 }
 
 export async function logoutUser(token) {

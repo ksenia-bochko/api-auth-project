@@ -1,7 +1,7 @@
 import "../style.css";
 import { loginUser, getCurrentUser, registerUser, logoutUser } from "./api.js";
 
-const form = document.querySelector("#login-form");
+const authForm = document.querySelector("#login-form");
 const tabs = document.querySelector("#tabs");
 const email = document.querySelector("#email");
 const password = document.querySelector("#password");
@@ -9,13 +9,15 @@ const message = document.querySelector("#message");
 const loginTab = document.querySelector("#login-tab");
 const registerTab = document.querySelector("#register-tab");
 
-const h1 = document.querySelector("h1");
-const buttonSubmit = form.querySelector('button[type="submit"]');
+const pageTitle = document.querySelector("h1");
+const submitButton = authForm.querySelector('button[type="submit"]');
 const buttonLogout = document.querySelector("#logout");
 const profile = document.querySelector("#profile");
-const userInfo = document.querySelector("#user-info");
+const profileEmail = document.querySelector("#user-info");
 
-let mode = "login";
+let authMode = "login";
+
+// Функции для сообщений и отображения экранов
 
 function showMessage(text, type) {
 	message.classList.remove("success", "error");
@@ -23,7 +25,56 @@ function showMessage(text, type) {
 	message.classList.add(type);
 }
 
-form.addEventListener("submit", async (event) => {
+function clearMessage() {
+	message.classList.remove("success", "error");
+	message.textContent = "";
+}
+
+function showProfile(user) {
+	tabs.hidden = true;
+	authForm.hidden = true;
+	profile.hidden = false;
+	profileEmail.textContent = user.user.email;
+}
+
+function showLoginForm() {
+	pageTitle.textContent = "Вход в аккаунт";
+
+	submitButton.textContent = "Войти";
+	authMode = "login";
+	password.autocomplete = "current-password";
+	clearMessage();
+}
+
+function showRegisterForm() {
+	pageTitle.textContent = "Регистрация аккаунта";
+
+	submitButton.textContent = "Зарегистрироваться";
+	authMode = "register";
+	password.autocomplete = "new-password";
+
+	clearMessage();
+}
+
+// Восстановление сессии по сохранённому токену
+
+async function checkAuth() {
+	const token = localStorage.getItem("accessToken");
+
+	if (token !== null) {
+		try {
+			const user = await getCurrentUser(token);
+
+			showProfile(user);
+		} catch {
+			localStorage.removeItem("accessToken");
+		}
+	}
+}
+
+// Обработка отправки формы: вход или регистрация
+
+authForm.addEventListener("submit", async (event) => {
 	event.preventDefault();
 
 	if (email.value.trim() === "" || password.value.trim() === "") {
@@ -31,22 +82,15 @@ form.addEventListener("submit", async (event) => {
 		return;
 	}
 
-	if (mode === "login") {
-		const userLogin = email.value;
-		const userPassword = password.value;
-
+	if (authMode === "login") {
 		try {
-			const token = await loginUser(userLogin, userPassword);
+			const token = await loginUser(email.value.trim(), password.value);
 
 			const user = await getCurrentUser(token);
 
 			localStorage.setItem("accessToken", token);
 
-			tabs.hidden = true;
-			form.hidden = true;
-			profile.hidden = false;
-
-			userInfo.textContent = `${user.user.email}`;
+			showProfile(user);
 			showMessage("Вы успешно вошли в аккаунт!", "success");
 		} catch (error) {
 			if (error.code === "INVALID_CREDENTIALS") {
@@ -67,7 +111,7 @@ form.addEventListener("submit", async (event) => {
 		}
 
 		const userData = {
-			email: email.value,
+			email: email.value.trim(),
 			password: password.value,
 		};
 		try {
@@ -92,33 +136,11 @@ form.addEventListener("submit", async (event) => {
 	}
 });
 
-function showLoginForm() {
-	h1.textContent = "Вход в аккаунт";
+// Переключение вкладок и выход из аккаунта
 
-	buttonSubmit.textContent = "Войти";
-	mode = "login";
-	message.classList.remove("success", "error");
-	message.textContent = "";
-}
+loginTab.addEventListener("click", showLoginForm);
 
-function showRegisterForm() {
-	h1.textContent = "Регистрация аккаунта";
-
-	buttonSubmit.textContent = "Зарегистрироваться";
-
-	mode = "register";
-
-	message.classList.remove("success", "error");
-	message.textContent = "";
-}
-
-loginTab.addEventListener("click", () => {
-	showLoginForm();
-});
-
-registerTab.addEventListener("click", () => {
-	showRegisterForm();
-});
+registerTab.addEventListener("click", showRegisterForm);
 
 buttonLogout.addEventListener("click", async () => {
 	const token = localStorage.getItem("accessToken");
@@ -130,10 +152,9 @@ buttonLogout.addEventListener("click", async () => {
 	}
 
 	profile.hidden = true;
-	form.hidden = false;
+	authForm.hidden = false;
 	tabs.hidden = false;
-	message.classList.remove("success", "error");
-	message.textContent = "";
+	clearMessage();
 
 	email.value = "";
 	password.value = "";
@@ -141,24 +162,8 @@ buttonLogout.addEventListener("click", async () => {
 	localStorage.removeItem("accessToken");
 });
 
+// Начальное состояние страницы и проверка сессии
+
 showLoginForm();
-
-async function checkAuth() {
-	const token = localStorage.getItem("accessToken");
-
-	if (token !== null) {
-		try {
-			const user = await getCurrentUser(token);
-
-			tabs.hidden = true;
-			form.hidden = true;
-			profile.hidden = false;
-
-			userInfo.textContent = `${user.user.email}`;
-		} catch {
-			localStorage.removeItem("accessToken");
-		}
-	}
-}
 
 checkAuth();
